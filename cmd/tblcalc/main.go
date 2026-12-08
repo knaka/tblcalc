@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path"
+	"runtime/debug"
 	"strings"
 
 	"github.com/knaka/tblcalc"
@@ -33,6 +34,7 @@ type tblcalcParams struct {
 	verbose bool
 	colored bool
 
+	showVersion           bool
 	inPlace               bool
 	optForcedInputFormat  *tblcalc.InputFormat
 	optForcedOutputFormat *tblcalc.OutputFormat
@@ -41,8 +43,30 @@ type tblcalcParams struct {
 // stdinFileName is a special name for standard input.
 const stdinFileName = "-"
 
+// version is set at build time via -ldflags "-X main.version=...".
+var version = "N/A"
+
+// getVersion returns the version injected at build time. If none was injected,
+// it falls back to the module version recorded in the build info, which is set
+// when the binary is built with `go install <module>@<version>`.
+func getVersion() string {
+	if version != "N/A" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		if v := info.Main.Version; v != "" && v != "(devel)" {
+			return v
+		}
+	}
+	return version
+}
+
 // tblcalcEntry is the entry point.
 func tblcalcEntry(params *tblcalcParams) (err error) {
+	if params.showVersion {
+		Must(fmt.Fprintln(params.stdout, getVersion()))
+		return
+	}
 	if params.verbose {
 		for i, arg := range params.args {
 			Must(fmt.Fprintln(params.stderr, "b5747de", i, arg))
@@ -233,6 +257,8 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Usage: %s [flags] [arg...]\n\nFlags:\n", appID)
 		pflag.PrintDefaults()
 	}
+	pflag.BoolVarP(&params.showVersion, "version", "V", false, "show version and exit")
+
 	pflag.BoolVarP(&params.verbose, "verbose", "v", false, "verbosity")
 	pflag.BoolVarP(&params.colored, "colored", "c", params.isTerm, "colored")
 

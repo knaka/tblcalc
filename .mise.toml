@@ -1,0 +1,18 @@
+[settings]
+experimental = true
+idiomatic_version_file_enable_tools = ['go']
+
+[tools]
+"packslip:github.com/knaka/mdpp" = "0.9.19"
+
+[tasks."bootstrap:generate"]
+file = "https://raw.githubusercontent.com/knaka/src/v0.9.3/.mise/tasks/bootstrap/generate.sh"
+
+[tasks."funcs:bind"]
+file = "https://raw.githubusercontent.com/knaka/src/v0.9.15/.mise/tasks/funcs/bind.sh"
+
+[task_config]
+includes = [
+  # Sort by filename: `awk -F/ '{print $NF "\t" $0}' | sort | cut -f2-`
+  "zip::https://github.com/knaka/src/releases/download/v0.9.10/mise-tasks-shpp-bash.zip",
+]
