@@ -44,21 +44,18 @@ type tblcalcParams struct {
 const stdinFileName = "-"
 
 // version is set at build time via -ldflags "-X main.version=...".
-var version = "N/A"
+var version = ""
 
-// getVersion returns the version injected at build time. If none was injected,
-// it falls back to the module version recorded in the build info, which is set
-// when the binary is built with `go install <module>@<version>`.
 func getVersion() string {
-	if version != "N/A" {
+	if version != "" {
 		return version
 	}
 	if info, ok := debug.ReadBuildInfo(); ok {
 		if v := info.Main.Version; v != "" && v != "(devel)" {
-			return v
+			return strings.TrimPrefix(v, "v")
 		}
 	}
-	return version
+	return "N/A"
 }
 
 // tblcalcEntry is the entry point.
